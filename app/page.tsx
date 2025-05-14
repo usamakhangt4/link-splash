@@ -27,7 +27,6 @@ export default function Home() {
 
   return (
     <>
-      <Navbar />
       <div className="flex flex-col min-h-screen relative bg-gradient-to-b from-pink-50 via-fuchsia-50 to-background dark:from-fuchsia-950/60 dark:via-pink-900/40 dark:to-background">
         {/* Magic UI background effect */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
@@ -96,9 +95,6 @@ export default function Home() {
             </BentoGrid>
           </section>
         </main>
-        <footer className="w-full text-center py-6 text-fuchsia-500 text-sm border-t border-fuchsia-100 dark:border-fuchsia-900 bg-background/80 mt-auto">
-          <span className="font-allura text-lg">&copy; {new Date().getFullYear()} LinkSplash</span> &mdash; Made with love for creators everywhere.
-        </footer>
       </div>
     </>
   );

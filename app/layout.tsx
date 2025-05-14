@@ -2,6 +2,8 @@ import type {Metadata} from "next";
 import {Allura, Nunito} from "next/font/google";
 import "./globals.css";
 import {ThemeProvider} from "@/components/theme-provider";
+import Footer from "@/components/Footer";
+import {Navbar} from "@/components/Navbar";
 
 const allura = Allura({
   weight: "400",
@@ -25,14 +27,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${allura.className} ${nunito.className} antialiased`}>
+      <body className={`${allura.className} ${nunito.className} antialiased min-h-screen`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <Navbar />
           {children}
+          <Footer />
         </ThemeProvider>
       </body>
     </html>

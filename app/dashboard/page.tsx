@@ -7,7 +7,7 @@ import {useRouter} from "next/navigation";
 import {useEffect, useState} from "react";
 import {LinkForm} from "@/components/LinkForm";
 import Image from "next/image";
-import {deleteDoc, updateDoc, doc} from "firebase/firestore";
+import {deleteDoc, updateDoc, doc, setDoc} from "firebase/firestore";
 import {
   DndContext,
   closestCenter,
@@ -24,9 +24,7 @@ import {
 import {CSS} from "@dnd-kit/utilities";
 import {QRCodeCard} from "@/components/QRCodeCard";
 import {useTheme} from "next-themes";
-import {DarkModeToggle} from "@/components/DarkModeToggle";
 import {Button} from "@/components/ui/button";
-import {Navbar} from "@/components/Navbar";
 
 type Link = {
   id: string;
@@ -179,7 +177,11 @@ export default function DashboardPage() {
       await updateDoc(doc(db, 'users', user.uid), {theme: newTheme});
       // Optionally update publicProfiles as well
       if (user.displayName) {
-        await updateDoc(doc(db, 'publicProfiles', user.displayName), {theme: newTheme});
+        await setDoc(
+          doc(db, 'publicProfiles', user.displayName),
+          {theme: newTheme, uid: user.uid},
+          {merge: true}
+        );
       }
     }
   };
@@ -192,7 +194,11 @@ export default function DashboardPage() {
     if (user) {
       await updateDoc(doc(db, 'users', user.uid), {viewMode: mode});
       if (user.displayName) {
-        await updateDoc(doc(db, 'publicProfiles', user.displayName), {viewMode: mode});
+        await setDoc(
+          doc(db, 'publicProfiles', user.displayName),
+          {viewMode: mode, uid: user.uid},
+          {merge: true}
+        );
       }
     }
   };
@@ -202,45 +208,12 @@ export default function DashboardPage() {
 
   return (
     <>
-      <Navbar />
-      <div className="min-h-screen bg-gradient-to-b from-pink-50 via-fuchsia-50 to-background dark:from-fuchsia-950/60 dark:via-pink-900/40 dark:to-background py-8 px-2 md:px-0">
+      <div className="bg-gradient-to-b from-pink-50 via-fuchsia-50 to-background dark:from-fuchsia-950/60 dark:via-pink-900/40 dark:to-background py-8 px-2 md:px-0" style={{minHeight: 'calc(100vh + 109px)'}}>
         <div className="max-w-2xl mx-auto p-4 rounded-2xl bg-white/80 dark:bg-fuchsia-950/60 shadow-2xl border-2 border-fuchsia-100 dark:border-fuchsia-900 relative overflow-hidden">
           {/* Magical gradient highlight */}
           <div className="absolute -top-8 -left-8 w-40 h-40 bg-gradient-to-br from-pink-200/40 via-fuchsia-200/30 to-indigo-200/20 rounded-full blur-2xl opacity-60 pointer-events-none z-0" />
           <h1 className="text-3xl md:text-4xl font-allura tracking-wide text-primary mb-6 text-center drop-shadow-md relative z-10">Your Links Dashboard</h1>
-          <div className="flex flex-wrap items-center gap-4 mb-8 justify-center relative z-10">
-            <span>Theme:</span>
-            <Button
-              variant={theme === 'light' ? 'default' : 'outline'}
-              onClick={() => handleSetTheme('light')}
-              className="transition-all"
-            >
-              Light
-            </Button>
-            <Button
-              variant={theme === 'dark' ? 'default' : 'outline'}
-              onClick={() => handleSetTheme('dark')}
-              className="transition-all"
-            >
-              Dark
-            </Button>
-            <DarkModeToggle />
-            <span className="ml-6">View Mode:</span>
-            <Button
-              variant={viewModePref === 'list' ? 'default' : 'outline'}
-              onClick={() => handleSetViewMode('list')}
-              className="transition-all"
-            >
-              List
-            </Button>
-            <Button
-              variant={viewModePref === 'grid' ? 'default' : 'outline'}
-              onClick={() => handleSetViewMode('grid')}
-              className="transition-all"
-            >
-              Grid
-            </Button>
-          </div>
+
           {/* Form Card with border and shadow */}
           <div className="mb-12 rounded-xl border-2 border-fuchsia-100 dark:border-fuchsia-900 bg-white/90 dark:bg-transparent shadow-lg p-4 md:p-6 relative z-10">
             <LinkForm initialData={editing || undefined} onSuccess={handleFormSuccess} />
@@ -253,7 +226,7 @@ export default function DashboardPage() {
               </button>
             )}
           </div>
-          <div className="space-y-6 relative z-10">
+          <div className="space-y-6">
             {linksLoading && <div>Loading your links...</div>}
             {linksError && <div className="text-red-500">Error: {linksError.message}</div>}
             {localLinks.length === 0 && !linksLoading && (
@@ -263,6 +236,42 @@ export default function DashboardPage() {
                 <div className="text-muted-foreground mb-4">Add your first link above to get started!</div>
               </div>
             )}
+            {localLinks.length > 0 &&
+              <>
+                <hr className="my-8" />
+                <div className="flex flex-wrap items-center gap-4 mb-8 justify-center relative z-10">
+                  <span>Theme:</span>
+                  <Button
+                    variant={theme === 'light' ? 'default' : 'outline'}
+                    onClick={() => handleSetTheme('light')}
+                    className="transition-all"
+                  >
+                    Light
+                  </Button>
+                  <Button
+                    variant={theme === 'dark' ? 'default' : 'outline'}
+                    onClick={() => handleSetTheme('dark')}
+                    className="transition-all"
+                  >
+                    Dark
+                  </Button>
+                  <span className="ml-6">View Mode:</span>
+                  <Button
+                    variant={viewModePref === 'list' ? 'default' : 'outline'}
+                    onClick={() => handleSetViewMode('list')}
+                    className="transition-all"
+                  >
+                    List
+                  </Button>
+                  <Button
+                    variant={viewModePref === 'grid' ? 'default' : 'outline'}
+                    onClick={() => handleSetViewMode('grid')}
+                    className="transition-all"
+                  >
+                    Grid
+                  </Button>
+                </div>
+              </>}
             {localLinks.length > 0 && (
               viewModePref === 'list' ? (
                 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -323,9 +332,6 @@ export default function DashboardPage() {
             )}
           </div>
         </div>
-        <footer className="w-full text-center py-6 text-fuchsia-500 text-sm border-t border-fuchsia-100 dark:border-fuchsia-900 bg-background/80 mt-8 rounded-b-2xl">
-          <span className="font-allura text-lg">&copy; {new Date().getFullYear()} LinkSplash</span> &mdash; Made with love for creators everywhere.
-        </footer>
       </div>
     </>
   );
